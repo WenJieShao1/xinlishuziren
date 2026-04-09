@@ -55,9 +55,9 @@ class SpeechAudioProcessor:
         else:
             self._extend_current_audio(speech_audio)
         
-        logger.info("input speech audio {}, end of speech {}, duration {:.3f}s, current audio length {}",
-                    speech_audio.speech_id, speech_audio.end_of_speech, speech_audio.get_audio_duration(),
-                    len(self._current_audio.audio_data))
+        logger.debug("input speech audio {}, end of speech {}, duration {:.3f}s, current audio length {}",
+                     speech_audio.speech_id, speech_audio.end_of_speech, speech_audio.get_audio_duration(),
+                     len(self._current_audio.audio_data))
 
         output_audio_list = []
         while self._current_audio.get_audio_duration() >= self._audio_slice_duration:

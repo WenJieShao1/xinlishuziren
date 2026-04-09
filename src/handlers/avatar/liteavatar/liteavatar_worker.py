@@ -109,7 +109,7 @@ class LiteAvatarWorker:
             handler_root,
             AvatarAlgoType.TTS2FACE_CPU,
             AvatarInitOption(
-                audio_sample_rate=24000,
+                audio_sample_rate=32000,
                 video_frame_rate=config.fps,
                 avatar_name=config.avatar_name,
                 debug=config.debug,

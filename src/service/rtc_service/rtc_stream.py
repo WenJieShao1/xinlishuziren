@@ -27,8 +27,8 @@ class RtcStream(AsyncAudioVideoStreamHandler):
                  session_id: Optional[str],
                  expected_layout="mono",
                  input_sample_rate=16000,
-                 output_sample_rate=24000,
-                 output_frame_size=480,
+                 output_sample_rate=32000,
+                 output_frame_size=640,
                  fps=30,
                  stream_start_delay = 0.5,
                  ):
@@ -165,18 +165,23 @@ class RtcStream(AsyncAudioVideoStreamHandler):
             self.chat_channel = channel
             
             async def process_chat_history():
-                role = None
-                chat_id = None
                 while not self.quit.is_set():
                     chat_data = await self.client_session_delegate.get_data(EngineChannelType.TEXT)
                     if chat_data is None or chat_data.data is None:
                         continue
                     logger.debug(f"Got chat data {str(chat_data)}")
+                    message_text = chat_data.data.get_main_data()
+                    if message_text is None or message_text == "":
+                        continue
                     current_role = 'human' if chat_data.type == ChatDataType.HUMAN_TEXT else 'avatar'
-                    chat_id = uuid.uuid4().hex if current_role != role else chat_id
-                    role = current_role
-                    self.chat_channel.send(json.dumps({'type': 'chat', 'message': chat_data.data.get_main_data(), 
-                                                        'id': chat_id, 'role': current_role}))  
+                    speech_id = chat_data.data.get_meta("speech_id")
+                    chat_id = speech_id if speech_id else uuid.uuid4().hex
+                    self.chat_channel.send(json.dumps({
+                        'type': 'chat',
+                        'message': message_text,
+                        'id': chat_id,
+                        'role': current_role,
+                    }))
             asyncio.create_task(process_chat_history())
                 
             @channel.on("message")

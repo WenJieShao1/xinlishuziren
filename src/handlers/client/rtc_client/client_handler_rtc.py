@@ -107,6 +107,9 @@ class RtcClientSessionDelegate(ClientSessionDelegate):
 class ClientRtcConfigModel(HandlerBaseConfigModel, BaseModel):
     connection_ttl: int = Field(default=900)
     turn_config: Optional[Dict] = Field(default=None)
+    output_sample_rate: int = Field(default=32000)
+    output_frame_size: int = Field(default=640)
+    output_fps: int = Field(default=20)
 
 
 class ClientRtcContext(HandlerContext):
@@ -132,13 +135,15 @@ class ClientHandlerRtc(ClientHandlerBase):
         )
 
     def prepare_rtc_definitions(self):
+        output_sample_rate = self.handler_config.output_sample_rate if self.handler_config else 32000
+        output_frame_size = self.handler_config.output_frame_size if self.handler_config else 640
         self.rtc_streamer_factory = RtcStream(
             session_id=None,
             expected_layout="mono",
             input_sample_rate=16000,
-            output_sample_rate=24000,
-            output_frame_size=480,
-            fps=30,
+            output_sample_rate=output_sample_rate,
+            output_frame_size=output_frame_size,
+            fps=self.handler_config.output_fps if self.handler_config else 20,
             stream_start_delay=0.5,
         )
         self.rtc_streamer_factory.client_handler_delegate = self.handler_delegate

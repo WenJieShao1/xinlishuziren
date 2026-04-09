@@ -13,6 +13,9 @@ default:
     handler_configs:
       RtcClient:
         module: client/rtc_client/client_handler_rtc
+        output_sample_rate: 32000
+        output_frame_size: 640
+        output_fps: 20
       SileroVad:
         module: vad/silerovad/vad_handler_silero
         speaking_threshold: 0.5
@@ -24,8 +27,8 @@ default:
         enabled: true
         module: speech/ws_speech/handler_local_ws_speech
         ws_url: "ws://172.18.144.22:46775"
-        llm_url: "http://localhost:8849/v1"
-        sample_rate: 24000
+        llm_url: "http://localhost:8001/api/v1/chat"
+        sample_rate: 32000
         input_sample_rate: 16000
         chunk_size: [5, 10, 5]
         chunk_interval: 10
@@ -35,10 +38,12 @@ default:
         itn: true
         hotwords: ""
         user_id: ""
+        enable_debug_audio_dump: false
+        debug_audio_dir: logs/debug_audio
       LiteAvatar:
         module: avatar/liteavatar/avatar_handler_liteavatar
-        avatar_name: 20250408/sample_data
-        fps: 25
+        avatar_name: 20250408/P1Rr_dybRx_5f4FvVWsSG1hQ
+        fps: 20
         debug: false
-        enable_fast_mode: false
+        enable_fast_mode: true
         use_gpu: true

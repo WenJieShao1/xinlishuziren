@@ -41,12 +41,15 @@ class HandlerTts2Face(HandlerBase, ABC):
     def load(self,
              engine_config: ChatEngineConfigModel,
              handler_config: Optional[Tts2FaceConfigModel] = None):
+        handler_config = cast(Tts2FaceConfigModel, handler_config)
+        output_sample_rate = 32000
+        output_fps = handler_config.fps if handler_config is not None else self.TARGET_FPS
 
         audio_output_definition = DataBundleDefinition()
         audio_output_definition.add_entry(DataBundleEntry.create_audio_entry(
             "avatar_audio",
             1,
-            24000,
+            output_sample_rate,
         ))
         audio_output_definition.lockdown()
         self.output_data_definitions[ChatDataType.AVATAR_AUDIO] = audio_output_definition
@@ -56,7 +59,7 @@ class HandlerTts2Face(HandlerBase, ABC):
             "avatar_video",
             [VariableSize(), VariableSize(), VariableSize(), 3],
             0,
-            30
+            output_fps
         ))
         video_output_definition.lockdown()
         self.output_data_definitions[ChatDataType.AVATAR_VIDEO] = video_output_definition
