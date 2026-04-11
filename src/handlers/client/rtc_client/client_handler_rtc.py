@@ -125,6 +125,7 @@ class ClientHandlerRtc(ClientHandlerBase):
         self.engine_config = None
         self.handler_config = None
         self.rtc_streamer_factory: Optional[RtcStream] = None
+        self.webrtc_stream = None
 
         self.output_bundle_definitions: Dict[EngineChannelType, DataBundleDefinition] = {}
 
@@ -192,6 +193,7 @@ class ClientHandlerRtc(ClientHandlerBase):
             handler=self.rtc_streamer_factory,
             concurrency_limit=self.handler_config.concurrent_limit,
         )
+        self.webrtc_stream = webrtc
         webrtc.mount(fastapi)
 
         @fastapi.get('/openavatarchat/initconfig')

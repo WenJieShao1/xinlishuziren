@@ -1,0 +1,46 @@
+default:
+  logger:
+    log_level: "INFO"
+  service:
+    host: "0.0.0.0"
+    port: 8283
+    cert_file: "ssl_certs/localhost.crt"
+    cert_key: "ssl_certs/localhost.key"
+  chat_engine:
+    model_root: "models"
+    handler_search_path:
+      - "src/handlers"
+    handler_configs:
+      LamClient:
+        module: client/h5_rendering_client/client_handler_lam
+        asset_path: "/mnt/ai4s/zhouhaojie/shaowenjie/OpenAvatarChat/chatting_avatar_20260410144216.zip"
+        output_sample_rate: 32000
+        output_frame_size: 640
+        output_fps: 20
+      SileroVad:
+        module: vad/silerovad/vad_handler_silero
+        speaking_threshold: 0.5
+        start_delay: 1024
+        end_delay: 1200
+        buffer_look_back: 2000
+        speech_padding: 256
+      LocalSpeechService:
+        enabled: true
+        module: speech/ws_speech/handler_local_ws_speech
+        ws_url: "ws://172.18.144.22:46775"
+        llm_url: "http://localhost:8001/api/v1/chat"
+        sample_rate: 32000
+        input_sample_rate: 16000
+        chunk_size: [5, 10, 5]
+        chunk_interval: 10
+        wav_name: "oac"
+        wav_format: "pcm"
+        mode: "2pass"
+        itn: true
+        hotwords: ""
+        user_id: ""
+        enable_debug_audio_dump: false
+        debug_audio_dir: logs/debug_audio
+      LAM_Driver:
+        module: avatar/lam/avatar_handler_lam_audio2expression
+        audio_sample_rate: 32000

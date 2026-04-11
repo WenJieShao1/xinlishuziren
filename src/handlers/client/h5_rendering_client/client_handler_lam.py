@@ -23,6 +23,7 @@ from chat_engine.data_models.chat_signal import ChatSignal
 from chat_engine.data_models.chat_signal_type import ChatSignalSourceType, ChatSignalType
 from chat_engine.data_models.runtime_data.motion_data import MotionDataSerializer
 from engine_utils.directory_info import DirectoryInfo
+from service.rtc_service.rtc_stream import RtcStream
 from handlers.client.rtc_client.client_handler_rtc import RtcClientSessionDelegate, ClientHandlerRtc, \
     ClientRtcConfigModel, ClientRtcContext
 
@@ -148,10 +149,15 @@ class ClientHandlerLam(ClientHandlerRtc):
             await websocket.accept()
             logger.info(f"Got websocket connection {websocket} for rtc_id {rtc_id}.")
             session_delegate = self.handler_delegate.find_session_delegate(rtc_id)
+            if session_delegate is None and self.webrtc_stream is not None:
+                rtc_handler = self.webrtc_stream.handlers.get(rtc_id)
+                if isinstance(rtc_handler, RtcStream):
+                    session_delegate = rtc_handler.client_session_delegate
             if session_delegate is None:
                 msg = f"RTC stream {rtc_id} not found."
                 logger.error(msg)
                 await websocket.close(4503, msg)
+                return
             await session_delegate.serve_websocket(websocket)
 
         @app.get(asset_route + "/{file_name}")

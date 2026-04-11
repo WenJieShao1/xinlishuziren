@@ -495,7 +495,11 @@ class Config:
             blank_line_before_nested_class_or_def=True,
             split_before_expression_after_opening_paren=True,
         )
-        text, _ = FormatCode(text, style_config=yapf_style, verify=True)
+        try:
+            text, _ = FormatCode(text, style_config=yapf_style, verify=True)
+        except TypeError:
+            # Older yapf versions do not support the `verify` argument.
+            text, _ = FormatCode(text, style_config=yapf_style)
 
         return text
 
