@@ -16,7 +16,8 @@ mkdir -p "$MODEL_DIR/face-parse-bisent"
 
 
 # Install required packages
-pip install -U "huggingface_hub[cli]"
+pip install -U "huggingface-hub[cli]==0.30.2"
+
 
 # Set HuggingFace mirror (for use in mainland China)
 export HF_ENDPOINT=https://hf-mirror.com
